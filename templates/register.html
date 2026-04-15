@@ -1,0 +1,26 @@
+<h2>Register</h2>
+
+<input id="username" placeholder="username"><br>
+<input id="email" placeholder="email"><br>
+<input id="password" placeholder="password" type="password"><br>
+
+<button onclick="register()">Register</button>
+
+<p id="msg"></p>
+
+<script>
+async function register() {
+  let res = await fetch('/api/v1/register/', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      username: username.value,
+      email: email.value,
+      password: password.value
+    })
+  });
+
+  let data = await res.json();
+  msg.innerText = "Registered Successfully";
+}
+</script>

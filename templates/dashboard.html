@@ -1,0 +1,93 @@
+<h2>Dashboard</h2>
+
+<input id="title" placeholder="task title">
+<button onclick="addTask()">Add</button>
+
+<ul id="tasks"></ul>
+
+<button onclick="logout()">Logout</button>
+
+<script>
+const token = localStorage.getItem("token");
+const taskList = document.getElementById("tasks");
+const titleInput = document.getElementById("title");
+
+if (!token) {
+    window.location = "/login/";
+}
+
+async function loadTasks() {
+    const res = await fetch('/api/v1/tasks/', {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (res.status === 401) {
+        logout();
+        return;
+    }
+
+    const data = await res.json();
+
+    taskList.innerHTML = "";
+
+    data.forEach(task => {
+        taskList.innerHTML += `
+            <li>
+                ${task.title}
+                <button onclick="deleteTask(${task.id})">X</button>
+            </li>
+        `;
+    });
+}
+
+async function addTask() {
+    const taskTitle = titleInput.value.trim();
+
+    if (!taskTitle) return;
+
+    const res = await fetch('/api/v1/tasks/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            title: taskTitle
+        })
+    });
+
+    if (res.status === 401) {
+        logout();
+        return;
+    }
+
+    titleInput.value = "";
+    loadTasks();
+}
+
+async function deleteTask(id) {
+    const res = await fetch(`/api/v1/tasks/${id}/`, {
+        method: 'DELETE',
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (res.status === 401) {
+        logout();
+        return;
+    }
+
+    loadTasks();
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    window.location = "/login/";
+}
+
+loadTasks();
+</script>
+

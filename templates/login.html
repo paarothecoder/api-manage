@@ -1,0 +1,27 @@
+<h2>Login</h2>
+
+<input id="username" placeholder="username"><br>
+<input id="password" placeholder="password" type="password"><br>
+
+<button onclick="login()">Login</button>
+
+<p id="msg"></p>
+
+<script>
+async function login() {
+  let res = await fetch('/api/v1/login/', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      username: username.value,
+      password: password.value
+    })
+  });
+
+  let data = await res.json();
+
+  localStorage.setItem("token", data.access);
+
+  window.location = "/dashboard/";
+}
+</script>
